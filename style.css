@@ -2,8 +2,8 @@
   --g:#1a5c3a;--g2:#134a2e;--gl:#e8f3ec;--gold:#c9a227;
   --ink:#1d2a24;--mut:#66756d;--bg:#f6f8f6;
   --r:14px;--sh:0 6px 24px rgba(20,60,40,.08);
-  --nav-h:92px;                                  /* tinggi minimum header */
-  --logo:clamp(88px,41vw,92px);                  /* logo ikut lebar layar */
+  --nav-h:108px;                                 /* tinggi minimum header */
+  --logo:clamp(76px,22vw,116px);                 /* logo lebih besar dari teks */
   --pad:clamp(16px,4vw,24px);
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -20,12 +20,12 @@ code{background:var(--gl);padding:2px 6px;border-radius:6px;overflow-wrap:break-
 
 /* ================= HEADER / NAV ================= */
 .nav{background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.05);position:sticky;top:0;z-index:20}
-.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:var(--nav-h);padding-block:8px}
-.brand{display:flex;align-items:center;gap:clamp(8px,2vw,14px);text-decoration:none;color:var(--ink);min-width:0;flex:0 1 auto}
-.brand img,.brand .logo{width:var(--logo);height:var(--logo);object-fit:contain;flex:0 0 auto;background:none;border:0;border-radius:0;padding:0}
-.brand-text{min-width:0;display:flex;flex-direction:column;justify-content:center}
-.brand b,.brand .brand-name{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(.82rem,2.6vw,1rem);line-height:1.2;overflow-wrap:break-word}
-.brand small{display:block;color:var(--mut);font-size:clamp(.62rem,2vw,.78rem);line-height:1.25;overflow-wrap:break-word}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:var(--nav-h);padding-block:8px}
+.brand{display:flex;align-items:center;gap:clamp(10px,2.2vw,16px);text-decoration:none;color:var(--ink);min-width:0;flex:0 1 auto}
+.brand img,.brand .logo{width:var(--logo);height:var(--logo);max-width:none;object-fit:contain;flex:0 0 auto;background:none;border:0;border-radius:0;padding:0}
+.brand-text,.brand>span{min-width:0;display:flex;flex-direction:column;justify-content:center}
+.brand b,.brand .brand-name{display:block;font-family:'Plus Jakarta Sans',sans-serif;font-size:clamp(.78rem,2.1vw,.96rem);line-height:1.2;overflow-wrap:break-word}
+.brand small{display:block;color:var(--mut);font-size:clamp(.62rem,1.7vw,.75rem);line-height:1.25;overflow-wrap:break-word}
 .links{display:flex;gap:4px;align-items:center}
 .links a{padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:500;font-size:clamp(.85rem,2.2vw,.93rem);white-space:nowrap}
 .links a:hover,.links a.active{background:var(--gl);color:var(--g)}
@@ -171,7 +171,7 @@ tfoot td{font-weight:700;background:#fbf7e9}
   .hero+.stats,.hero+.stats-grid{margin-top:-55px}
   .stat-card{padding:28px 24px}
   .stat-card .value{font-size:32px}
-  .brand .brand-name{font-size:14px}
+  .brand b,.brand .brand-name{font-size:15px}
 }
 @media print{
   .nav,.foot,.btn,.filters,#toast{display:none!important}
