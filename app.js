@@ -1,6 +1,8 @@
 /* Website Yayasan NUR INSAN WACHID — frontend statis (GitHub Pages) */
 const S = { pub: null, adm: null, token: sessionStorage.getItem('niw_token'), tab: 'Pengurus', edit: null };
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const MAX_UPLOAD_BYTES = 1024 * 1024 * 1024; // Batas maksimal 1 GB per file
+const MAX_GAS_PAYLOAD_BYTES = 35 * 1024 * 1024; // Ambang aman 1x POST JSON ke Google Apps Script
 const $ = (q) => document.querySelector(q);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
@@ -24,7 +26,17 @@ async function loadPublic() {
   if (!j.ok) throw new Error(j.error);
   S.pub = j.data;
 }
+function validateUploadFile(file) {
+  if (!file) return;
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error('Ukuran file melebihi batas maksimal 1 GB per file.');
+  }
+  if (file.size > MAX_GAS_PAYLOAD_BYTES) {
+    throw new Error('Ukuran file di atas ~35 MB melebihi batas pengiriman langsung 1x request Google Apps Script (meski batas validasi 1 GB aktif). Kompres file atau gunakan metode upload bertahap.');
+  }
+}
 function fileToB64(file) {
+  validateUploadFile(file);
   return new Promise((res, rej) => {
     const fr = new FileReader();
     fr.onload = () => res({ name: file.name, mimeType: file.type || 'application/octet-stream', data: String(fr.result).split(',')[1] });
@@ -37,21 +49,21 @@ const SEL_STATUS = ['Rencana', 'Berjalan', 'Selesai', 'Ditunda'];
 const FORMS = {
   Pengurus: { title: 'Pengurus', cols: ['urutan', 'nama', 'jabatan', 'telepon', 'foto'], fields: [
     ['nama', 'Nama Lengkap', 'text', 1], ['jabatan', 'Jabatan', 'text', 1], ['urutan', 'Urutan tampil (1 = paling atas)', 'number'],
-    ['periode', 'Periode', 'text'], ['telepon', 'Telepon', 'text'], ['email', 'Email', 'email'], ['foto', 'Foto (JPG/PNG)', 'file']] },
+    ['periode', 'Periode', 'text'], ['telepon', 'Telepon', 'text'], ['email', 'Email', 'email'], ['foto', 'Foto (JPG/PNG, maks. 1 GB)', 'file']] },
   Agenda: { title: 'Agenda', cols: ['tanggal', 'judul', 'pic', 'status'], fields: [
     ['tanggal', 'Tanggal', 'date', 1], ['judul', 'Nama Kegiatan', 'text', 1], ['deskripsi', 'Deskripsi', 'textarea'],
     ['pic', 'Penanggung Jawab', 'text'], ['lokasi', 'Lokasi', 'text'], ['anggaran', 'Estimasi Anggaran (Rp)', 'number'], ['status', 'Status', SEL_STATUS]] },
   Keuangan: { title: 'Kas Masuk & Keluar', cols: ['tanggal', 'jenis', 'kategori', 'uraian', 'jumlah', 'bukti'], fields: [
     ['tanggal', 'Tanggal', 'date', 1], ['jenis', 'Jenis', ['Pemasukan', 'Pengeluaran'], 1],
     ['kategori', 'Kategori', ['Donasi', 'Infaq/Sedekah', 'Zakat', 'Hibah', 'Iuran', 'Operasional', 'Program/Kegiatan', 'Gaji/Honor', 'Sarana Prasarana', 'Lainnya']],
-    ['uraian', 'Uraian', 'text', 1], ['jumlah', 'Jumlah (Rp)', 'number', 1], ['bukti', 'Bukti/Nota (gambar/PDF)', 'file']] },
+    ['uraian', 'Uraian', 'text', 1], ['jumlah', 'Jumlah (Rp)', 'number', 1], ['bukti', 'Bukti/Nota (gambar/PDF, maks. 1 GB)', 'file']] },
   RAB: { title: 'RAB', cols: ['tahun', 'bulan', 'program', 'uraian', 'volume', 'harga'], fields: [
     ['tahun', 'Tahun', 'number', 1], ['bulan', 'Bulan', BULAN, 1], ['program', 'Program', 'text', 1], ['uraian', 'Uraian Belanja', 'text', 1],
     ['volume', 'Volume', 'number', 1], ['satuan', 'Satuan', 'text'], ['harga', 'Harga Satuan (Rp)', 'number', 1]] },
   SuratMasuk: { title: 'Surat Masuk', cols: ['tanggal_terima', 'nomor', 'pengirim', 'perihal', 'status', 'file'], fields: [
     ['tanggal_terima', 'Tanggal Diterima', 'date', 1], ['tanggal_surat', 'Tanggal Surat', 'date'], ['nomor', 'Nomor Surat', 'text', 1],
     ['pengirim', 'Pengirim / Instansi', 'text', 1], ['perihal', 'Perihal', 'text', 1], ['disposisi', 'Disposisi ke', 'text'],
-    ['status', 'Status', ['Diterima', 'Diproses', 'Selesai']], ['file', 'Scan Surat (PDF/JPG)', 'file'], ['keterangan', 'Keterangan', 'textarea']] },
+    ['status', 'Status', ['Diterima', 'Diproses', 'Selesai']], ['file', 'Scan Surat (PDF/JPG, maks. 1 GB)', 'file'], ['keterangan', 'Keterangan', 'textarea']] },
   SuratKeluar: { title: 'Surat Keluar', cols: ['tanggal', 'nomor', 'tujuan', 'perihal', 'status', 'file'] },
   Profil: { title: 'Profil Yayasan' },
   Password: { title: 'Ganti Password' }
@@ -220,7 +232,7 @@ function suratKeluarForm() {
   <p class="muted">Nomor surat dibuat otomatis. Surat dibuat dalam bentuk PDF berkop yayasan, disimpan di Google Drive, dicatat di Google Sheet, lalu dikirim lewat email (jika email tujuan diisi).</p>
   <div class="fgrid">${field(['jenis', 'Jenis Surat', JENIS_SURAT, 1])}${field(['tanggal', 'Tanggal Surat', 'date', 1], today)}
   ${field(['tujuan', 'Kepada (nama/instansi)', 'text', 1])}${field(['email', 'Email Tujuan (opsional)', 'email'])}
-  ${field(['perihal', 'Perihal', 'text', 1])}${field(['lampiran', 'Lampiran (opsional, PDF/JPG)', 'file'])}
+  ${field(['perihal', 'Perihal', 'text', 1])}${field(['lampiran', 'Lampiran (opsional, PDF/JPG, maks. 1 GB)', 'file'])}
   ${field(['isi', 'Isi Surat', 'textarea', 1])}</div>
   <button class="btn gold">Buat PDF, Arsipkan & Kirim</button></form>`;
 }
